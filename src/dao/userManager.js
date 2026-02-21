@@ -1,5 +1,4 @@
 import  userModel  from "./models/userModel.js";
-import bcrypt from 'bcrypt'
 
 
 class UserManager{
@@ -9,20 +8,15 @@ class UserManager{
 
 
     
-    create = async (userData) => {
+   create = async (userData) => {
+  try {
+    return await this.model.create(userData); // ya viene con password hasheado desde el AuthService
+  } catch (err) {
+    throw new Error(err);
+  }
+}
 
-    try {
-        const hashedPassword = bcrypt.hashSync(userData.password, 10);
-        const newUser = {...userData, password:hashedPassword};
-        return  await  this.model.create(newUser)
-
-    } catch(err){
-      throw new Error(err)
-
-    } 
-
-
-    }
+    
 
 
 
@@ -54,24 +48,14 @@ class UserManager{
 
 
 
-    update = async (id, userData) => {
+ update = async (id, userData) => {
+  try {
+    return await this.model.findByIdAndUpdate(id, userData, { new: true });
+  } catch (err) {
+    throw new Error(err);
+  }
+}
 
-        try {
-        
-       if(userData.password){
-        userData.password = bcrypt.hashSync(userData.password, 10)
-       }       
-
-     return await this.model.findByIdAndUpdate(id, userData, {new: true});
-
-        }catch(err){
-
-        throw new Error(err)
-
-        }
-
-
-    }
 
 
 

@@ -110,7 +110,7 @@ Se definen dos estrategias:
 El sistema incluye dos tipos de usuarios: **usuarios regulares (`user`)** y **administradores (`admin`)**.
 
 - **Usuarios (`user`)**:
-  - Pueden agregar productos a su carrito, eliminar productos y realizar compras.
+  - Pueden agregar productos a su carrito, realizar compras.
   - No pueden modificar ni eliminar productos ni gestionar otros usuarios.
   
 - **Administradores (`admin`)**:

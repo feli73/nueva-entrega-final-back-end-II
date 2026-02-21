@@ -1,8 +1,8 @@
-import authService from '../../services/authService.js'
+import authService from '../services/authService.js'
 import jwt from "jsonwebtoken";
 import bcrypt from "bcrypt";
 import mailProxy from '../proxies/mailProxy.js';
-import User from "../../src/dao/models/userModel.js"; 
+import User from "../dao/models/userModel.js"; 
 import dotenv from "dotenv";
 dotenv.config();
 

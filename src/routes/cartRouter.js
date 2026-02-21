@@ -25,15 +25,13 @@ authorizeRole("user"), cartController.addProductByID );
 
 
 
+router.delete('/:cid/product/:pid', passport.authenticate('jwt', { session: false }), authorizeRole("user"), cartController.deleteProductByID );
 
-router.delete('/:cid/product/:pid', cartController.deleteProductByID);
+router.put('/:cid', passport.authenticate('jwt', { session: false }), authorizeRole("user"), cartController.updateAllProducts );
 
-router.put('/:cid', cartController.updateAllProducts);
+router.put( "/:cid/product/:pid", passport.authenticate("jwt", { session: false }), authorizeRole("user"), cartController.updateProductByID);
 
-router.put('/:cid/product/:pid', cartController.updateProductByID);
-
-router.delete('/:cid', cartController.deleteAllProducts);
-
+router.delete('/:cid', passport.authenticate('jwt', { session: false }), authorizeRole("user"), cartController.deleteAllProducts );
 
 
 router.post( '/:cid/purchase', passport.authenticate('jwt', { session: false }), authorizeRole("user"), 

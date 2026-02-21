@@ -1,45 +1,30 @@
-import bcrypt from 'bcrypt';
-import  userModel   from '../dao/models/userModel.js';
-import jwt from 'jsonwebtoken';
+import userModel from "../dao/models/userModel.js";
 
-
-class AuthManager{
-
-constructor(model){
+class AuthManager {
+  constructor(model) {
     this.model = model;
+  }
+
+  async createUser(userData) {
+    return await this.model.create(userData);
+  }
+
+
+
+
+
+  async getUserByEmail(email) {
+    return await this.model.findOne({ email });
+  }
+
+
+
+
+
+  
+  async getUserById(id) {
+    return await this.model.findById(id);
+  }
 }
-
-
-register = async(data) => {
- const exist =  await this.model.findOne({ email: data.email });
- if(exist) throw new Error('El mail ya esta registrado.')
-
- const hashedPassword = await bcrypt.hash(data.password, 10);
- const nuevoUsuarioModel = new this.model({ ...data, password: hashedPassword })
-
- return await nuevoUsuarioModel.save();
-}
-
-
-
-
-login = async (email, password) => {
-  const user = await this.model.findOne({ email });
-  if(!user) throw new Error('Usuario no encontrado')
-
-  const match = await bcrypt.compare( password, user.password );
-  if(!match) throw new Error('credenciales inválidas.');
-
-
-   const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, { expiresIn: '1h' } )
-   return  token;
-
-
-}
-
-
-}
-
-
 
 export const authManager = new AuthManager(userModel);

@@ -1,9 +1,9 @@
-import { cartDBManager } from "../src/dao/cartDBManager.js";
+import { cartDBManager } from "../dao/cartDBManager.js";
 import CartRepository from "../repository/cartRepository.js";
-import { productDBManager } from "../src/dao/productDBManager.js";
-import Ticket from "../src/dao/models/ticketModel.js";
+import { productDBManager } from "../dao/productDBManager.js";
+import Ticket from "../dao/models/ticketModel.js";
 import crypto from "crypto";
-import productModel from "../src/dao/models/productModel.js";
+import productModel from "../dao/models/productModel.js";
 
 class CartService{
  constructor(repository){
@@ -32,16 +32,32 @@ async createCart(userId) {
 
 
 async getCartByID(cid) {
-
-  const cart = await this.repository.getCartByID(cid)
-
-  if(!cart) {
-    throw new Error (`Carrito ${cid} no encontrado`)
-
+  const cart = await this.repository.getCartByID(cid);
+  if (!cart) {
+    throw new Error(`Carrito ${cid} no encontrado`);
   }
-
   return cart;
 }
+
+
+
+
+
+async getProductsFromCartByID(cid) {
+  const cart = await this.repository.getCartRawByID(cid);
+
+  if (!cart) {
+    throw new Error(`El carrito con id ${cid} no existe`);
+  }
+
+  if (!cart.products || cart.products.length === 0) {
+    throw new Error(`El carrito con id ${cid} no tiene productos`);
+  }
+
+  return cart.products;
+}
+
+
 
 
 async getAllCarts() {
@@ -62,33 +78,24 @@ return carts
 
 async addProductByID(cid, pid, quantity = 1, userId) {
   const cart = await this.repository.getCartByID(cid);
-  
-  console.log("Dueño del carrito:", cart.user);
-  console.log("Usuario que intenta modificar:", userId);
+  if (!cart) throw new Error("No existe el carrito");
 
+  if (!cart.user) throw new Error("El carrito no tiene usuario asignado");
 
-  if (!cart) {
-    throw new Error('No existe el carrito');
-  }
-
-
- if (!cart.user) { throw new Error("El carrito no tiene usuario asignado"); }
-
-  
   if (cart.user._id.toString() !== userId.toString()) {
     throw new Error("No tienes permiso para modificar este carrito");
   }
 
   const product = await productModel.findById(pid);
-  if (!product) {
-    throw new Error('Producto no encontrado');
-  }
+  if (!product) throw new Error("Producto no encontrado");
 
-  if (product.stock <= 0) {
-    throw new Error('El producto no tiene suficiente stock');
+  if (product.stock < quantity) {
+    throw new Error("El producto no tiene suficiente stock");
   }
 
   const updatedCart = await this.repository.addProductByID(cid, pid, quantity);
+  if (!updatedCart) throw new Error("No se pudo actualizar el carrito");
+
   return updatedCart;
 }
 
@@ -98,65 +105,70 @@ async addProductByID(cid, pid, quantity = 1, userId) {
 
 
 
-async deleteProductByID(cid, pid, userId) { 
+
+async deleteProductByID(cid, pid, userId) {
   const cart = await this.repository.getCartByID(cid);
-   if (!cart) throw new Error('No existe el carrito');
-    if (cart.user._id.toString() !== userId.toString()) { 
-      throw new Error("No tienes permiso para modificar este carrito");
-     } 
-     return await this.repository.deleteProductByID(cid, pid);
-     }
+  if (!cart) throw new Error("No existe el carrito");
+
+  if (cart.user._id.toString() !== userId.toString()) {
+    throw new Error("No tienes permiso para modificar este carrito");
+  }
+
+  const product = await productModel.findById(pid);
+  if (!product) throw new Error("Producto no encontrado");
+
+  const updatedCart = await this.repository.deleteProductByID(cid, pid);
+  if (!updatedCart) throw new Error("No se pudo eliminar el producto del carrito");
+
+  return updatedCart;
+}
+
 
 
 
 async updateAllProducts(cid, products) {
-
- const cart = await this.repository.updateAllProducts(cid, products)
-
-
-    if(!cart){
-
-    throw new Error('No existe el carrito')
-
+  
+  for (let item of products) {
+    const product = await productModel.findById(item.product);
+    if (!product) throw new Error(`Producto ${item.product} no encontrado`);
+    if (item.quantity <= 0) throw new Error("Cantidad inválida");
   }
 
+  const cart = await this.repository.updateAllProducts(cid, products);
+  if (!cart) throw new Error("No existe el carrito");
+
   return cart;
-
-
 }
-
 
 
 
 
 async updateProductByID(cid, pid, quantity, userId) {
-  const cart = await this.repository.getCartByID(cid);
-
-  console.log("Carrito completo:", cart); 
-  console.log("Tipo de cart.user:", typeof cart.user); 
-  console.log("Valor de cart.user:", cart.user);
-  console.log("cart.user._id:", cart.user?._id);
-
-  if (!cart) {
-    throw new Error('No existe el carrito');
+  if (!quantity || isNaN(parseInt(quantity))) {
+    throw new Error("Cantidad inválida");
   }
 
-  if (!cart.user) {
-    throw new Error("El carrito no tiene usuario asignado");
-  }
+  const product = await productModel.findById(pid);
+  if (!product) throw new Error("Producto no encontrado");
 
-  // 👇 Ajuste: si está poblado uso _id, si no uso cart.user directamente
+  const cart = await this.repository.updateProductByID(cid, pid, quantity);
+  if (!cart) throw new Error("Carrito o producto no encontrado");
+
+  if (!cart.user) throw new Error("El carrito no tiene usuario asignado");
   const cartUserId = cart.user._id ? cart.user._id.toString() : cart.user.toString();
-
   if (cartUserId !== userId.toString()) {
     throw new Error("No tienes permiso para modificar este carrito");
   }
 
-  console.log("ID del dueño del carrito:", cartUserId);
-  console.log("ID del usuario logueado:", userId.toString());
-
-  return await this.repository.updateProductByID(cid, pid, quantity);
+  return cart; 
 }
+
+
+
+
+
+
+
 
 
 
@@ -179,7 +191,7 @@ async deleteAllProducts(cid, userId) {
 
 
 
-async purchaseCart(cid, purchaserEmail, userId) {
+async purchaseCart(cid, purchaserEmail ,userId) {
 
 const cart = await this.repository.getCartRawByID(cid);
 if(!cart) throw new Error(`Carrito ${cid} no encontrado`);
@@ -187,6 +199,9 @@ if(!cart) throw new Error(`Carrito ${cid} no encontrado`);
 if (cart.user._id.toString() !== userId.toString()) {
    throw new Error("No tienes permiso para comprar este carrito");
    }
+
+
+
 
 
 

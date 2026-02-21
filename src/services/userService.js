@@ -1,4 +1,5 @@
 import userRepository from "../repository/userRepository.js";
+import bcrypt from "bcrypt";
 
 class UserService{
  
@@ -34,18 +35,34 @@ class UserService{
     }
 
 
-    async update(id, userData) {
+   async update(id, userData, currentUser) {
+  if (currentUser.id !== id) {
+     throw new Error("No tienes permiso para modificar otro usuario");
+     }
 
-    return await userRepository.update(id, userData);
+  if (userData.password) {
+    userData.password = await bcrypt.hash(userData.password, 10);
+  }
 
-    }
+  return await userRepository.update(id, userData);
+}
 
 
-    async delete (id) {
 
-      return await userRepository.delete(id);
+    
+async delete(id, currentUser) {
+  
+  if (currentUser.id !== id) {
+    throw new Error("No tienes permiso para eliminar otro usuario");
+  }
 
-    }
+  const deleted = await userRepository.delete(id);
+  if (!deleted) {
+    throw new Error("Usuario no encontrado");
+  }
+  return deleted;
+}
+
 
 
     async promoteToAdmin(userId) {

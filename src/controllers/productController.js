@@ -1,4 +1,4 @@
-import productService from '../../services/productService.js'
+import productService from '../services/productService.js'
 
 
 
@@ -50,7 +50,7 @@ createProduct =  async (req, res) => {
        res.send({ status:'success', payload: result })
        
       } catch (error) {
-
+        console.error(error);
        res.status(400).send({ status: 'error', message: 'Error al crear producto' });
 
       }

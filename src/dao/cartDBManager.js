@@ -6,30 +6,40 @@ class cartDBManager {
         this.productDBManager = productDBManager;
     }
 
+
+
+
+
     async getAllCarts() {
         return cartModel.find();
     }
 
+
+
+
+
+  
     async getProductsFromCartByID(cid) {
-        const cart = await cartModel.findOne({_id: cid}).populate('user').populate('products.product');
+  return await cartModel.findOne({ _id: cid })
+    .populate('user')
+    .populate('products.product');
 
-        if (!cart) throw new Error(`El carrito ${cid} no existe!`);
-        
+    
+}
 
-          if (!cart) throw new Error(`El carrito ${cid} no existe!`);
-
-        return cart;
-    }
 
     async createCart(cartData = {}) {
         return await cartModel.create({ user: cartData.user, products: []});
     }
 
-   async addProductByID(cid, pid) {
-  await this.productDBManager.getProductByID(pid);
+  
 
+
+
+
+    async addProductByID(cid, pid, quantity = 1) {
   const cart = await cartModel.findOne({ _id: cid });
-  if (!cart) throw new Error(`El carrito ${cid} no existe!`);
+  if (!cart) return null; 
 
   let i = null;
   const result = cart.products.filter((item, index) => {
@@ -38,71 +48,61 @@ class cartDBManager {
   });
 
   if (result.length > 0) {
-    cart.products[i].quantity += 1;
+    cart.products[i].quantity += quantity;
   } else {
-    cart.products.push({ product: pid, quantity: 1 });
+    cart.products.push({ product: pid, quantity });
   }
 
   await cartModel.updateOne({ _id: cid }, { products: cart.products });
-
-  
   return await this.getProductsFromCartByID(cid);
 }
 
 
-    async deleteProductByID(cid, pid) {
-        await this.productDBManager.getProductByID(pid);
 
-        const cart = await cartModel.findOne({ _id: cid});
 
-        if (!cart) throw new Error(`El carrito ${cid} no existe!`);
+  async deleteProductByID(cid, pid) {
+  const cart = await cartModel.findOne({ _id: cid });
+  if (!cart) return null; 
+
+  const newProducts = cart.products.filter(item => item.product.toString() !== pid);
+  await cartModel.updateOne({ _id: cid }, { products: newProducts });
+
+  return await this.getProductsFromCartByID(cid);
+}
+
+
+
     
-        let i = null;
-        const newProducts = cart.products.filter(item => item.product.toString() !== pid);
-
-        await cartModel.updateOne({ _id: cid }, { products: newProducts});
-        
-        return await this.getProductsFromCartByID(cid);
-    }
-
     async updateAllProducts(cid, products) {
+  const cart = await cartModel.findOne({ _id: cid });
+  if (!cart) return null; 
 
-        //Validate if exist products
-        for (let key in products) {
-            await this.productDBManager.getProductByID(products[key].product);
-        }
+  await cartModel.updateOne({ _id: cid }, { products });
+  return await this.getProductsFromCartByID(cid);
+}
 
-        await cartModel.updateOne({ _id: cid }, { products: products });
-        
-        return await this.getProductsFromCartByID(cid)
-    }
 
-    async updateProductByID(cid, pid, quantity) {
 
-        if (!quantity || isNaN(parseInt(quantity))) throw new Error(`La cantidad ingresada no es válida!`);
 
-        await this.productDBManager.getProductByID(pid);
 
-        const cart = await cartModel.findOne({ _id: cid});
+async updateProductByID(cid, pid, quantity) {
+  const cart = await cartModel.findById(cid);
+  if (!cart) return null;
 
-        if (!cart) throw new Error(`El carrito ${cid} no existe!`);
-    
-        let i = null;
-        const result = cart.products.filter(
-            (item, index) => {
-                if (item.product.toString() === pid) i = index;
-                return item.product.toString() === pid;
-            }
-        );
+  const productIndex = cart.products.findIndex(
+    item => item.product && item.product.toString() === pid
+  );
+  if (productIndex === -1) return null;
 
-        if (result.length === 0) throw new Error(`El producto ${pid} no existe en el carrito ${cid}!`);
+  cart.products[productIndex].quantity = parseInt(quantity);
+  await cart.save();
 
-        cart.products[i].quantity = parseInt(quantity);
+  return cart; 
+}
 
-        await cartModel.updateOne({ _id: cid }, { products: cart.products});
 
-        return await this.getProductsFromCartByID(cid);
-    }
+
+
 
     async deleteAllProducts(cid) {
 

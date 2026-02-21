@@ -1,4 +1,4 @@
-import { enviar } from "../../services/mailing.js";
+import { enviar } from "../services/mailing.js";
 
 
 class MailController{

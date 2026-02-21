@@ -1,4 +1,4 @@
-import UserDto from '../../Dto/userDto.js';
+import UserDto from '../dto/userDto.js';
 
 class SessionController{
     constructor(){   }

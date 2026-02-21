@@ -1,4 +1,4 @@
-import cartService from '../../services/cartService.js';
+import cartService from '../services/cartService.js';
 
 
 
@@ -32,7 +32,6 @@ class CartController{
 
 createCart = async (req, res) => {
 
-   console.log("usuario autenticado: ", req.user)
 
     try {
 
@@ -54,9 +53,6 @@ createCart = async (req, res) => {
 
 
 addProductByID = async (req, res) => {
-
-    console.log("Usuario logueado:", req.user._id); 
-    console.log("Carrito solicitado:", req.params.cid)
 
 try {
    const quantity = req.body?.quantity || 1; // default 1 si no viene  
@@ -111,20 +107,19 @@ updateAllProducts = async (req, res) => {
 
 
 updateProductByID = async (req, res) => {
+  try {
+    const { cid, pid } = req.params;
+    const { quantity } = req.body;
+    const userId = req.user._id; 
 
-    try {
-        const result = await this.cartService.updateProductByID(req.params.cid, req.params.pid, req.body.quantity, req.user._id)
-        res.send({
-            status: 'success',
-            payload: result
-        });
-    } catch (error) {
-        res.status(400).send({
-            status: 'error',
-            message: error.message
-        });
-    }
+    const result = await cartService.updateProductByID(cid, pid, quantity, userId);
+    res.send({ status: "success", payload: result });
+  } catch (error) {
+   
+    res.status(400).send({ status: "error", message: error.message });
+  }
 };
+
 
 
 

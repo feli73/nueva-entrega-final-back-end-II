@@ -1,5 +1,5 @@
 import UserDto from "../dto/userDto.js";
-import { userManager } from "../src/dao/userManager.js";
+import { userManager } from "../dao/userManager.js";
 
 class UserRepository{
  constructor(manager){

@@ -1,5 +1,5 @@
 import ProductDto from "../dto/productDto.js";
-import { productDBManager } from "../src/dao/productDBManager.js";
+import { productDBManager } from "../dao/productDBManager.js";
 
 
 class ProductRepository{

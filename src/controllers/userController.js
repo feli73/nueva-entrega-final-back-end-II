@@ -1,4 +1,4 @@
-import userService from '../../services/userService.js';
+import userService from '../services/userService.js';
 
  class UserController{
 
@@ -57,7 +57,7 @@ getById = async(req, res) => {
 update = async(req, res) => {
 
 try{
-  const result = await this.service.update(req.params.id, req.body);
+  const result = await this.service.update(req.params.id, req.body, req.user);
   res.send({ status: 'success', payload: result });
 }catch(err){
   res.status(400).send({ status: 'error', message: 'error al actualizar el usuario' })
@@ -72,7 +72,7 @@ delete = async(req, res) => {
 
   try{
 
-    const result = await this.service.delete(req.params.id);
+    const result = await this.service.delete(req.params.id, req.user);
     res.send({ status: 'success', payload: result });
 
   }catch(err){

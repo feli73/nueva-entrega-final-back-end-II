@@ -1,4 +1,4 @@
-import { enviar } from "../../services/mailing.js";
+import { enviar } from "../services/mailing.js";
 import { withLogging } from "../decorators/mail.decorators.js";
 
 const enviarConLog = withLogging(enviar);

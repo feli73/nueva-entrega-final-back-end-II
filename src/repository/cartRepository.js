@@ -73,13 +73,14 @@ async updateAllProducts(cid, products) {
 
 
 async updateProductByID(cid, pid, quantity) {
+  const cart = await this.manager.updateProductByID(cid, pid, quantity);
+  if (!cart) return null;
 
-const cart = await this.manager.updateProductByID(cid, pid, quantity);
 
-const populatedCart = await cart.populate("user").populate("products.product");
- return new CartDto(populatedCart);
-
+  return new CartDto(cart);
 }
+
+
 
 
 async deleteAllProducts (cid) {
